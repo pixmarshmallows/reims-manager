@@ -137,7 +137,7 @@ function Test-ReimsNativeEngine([string]$Directory, [ValidateRange(1,30000)][int
                 try { $process.Kill($true) }
                 catch [InvalidOperationException] { if (!$process.HasExited) { throw } }
                 if (!$process.WaitForExit(5000)) { throw "Timed-out native tool did not exit after termination: $($probe[0])" }
-                throw "Native tool timed out and its owned process tree was terminated: $($probe[0])"
+                throw "Native tool timed out and its owned process tree was terminated: $($info.FileName) $($info.ArgumentList -join ' ')"
             }
             $output=$stdout.GetAwaiter().GetResult()+$stderr.GetAwaiter().GetResult()
             if ($process.ExitCode -ne 0 -or $output -notmatch [regex]::Escape($probe[2])) {
