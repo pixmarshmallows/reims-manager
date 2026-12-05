@@ -41,6 +41,7 @@ $rustup=(Get-Command rustup.exe -ErrorAction Stop).Source
 $env:REIMS_PROJECT_ROOT_OVERRIDE=$source
 $env:REIMS_MSYS2_ROOT=[IO.Path]::GetFullPath($MsysRoot)
 . "$source/scripts/windows/environment.ps1"
+$env:RC = 'llvm-windres.exe'
 $libusbSource=$null; $libusbPrefix=$null; $driverPackage=$null
 if ($pin.sources.Contains('libusb')) {
     $libusbSource=Join-Path $work 'libusb-source'
