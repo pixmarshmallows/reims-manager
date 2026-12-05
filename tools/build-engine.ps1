@@ -59,10 +59,7 @@ if ($pin.sources.Contains('libusb')) {
         ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $libusbPrefix 'reims-libusb-build.json') -Encoding utf8NoBOM
     # Root replaces PKG_CONFIG_PATH with its dist. Keep the pinned libusb
     # ahead of MSYS stock even after that replacement.
-    $pkg=Join-Path $libusbPrefix 'lib/pkgconfig'
-    $env:PKG_CONFIG_PATH=$pkg
-    $env:PKG_CONFIG_LIBDIR=($pkg,(Join-Path $MsysRoot 'ucrt64/lib/pkgconfig'),(Join-Path $MsysRoot 'ucrt64/share/pkgconfig')) -join ';'
-    Invoke-ReimsMsys 'pkg_prefix="$(pkg-config --variable=prefix libusb-1.0)"; expected_prefix="$(cygpath -m "$REIMS_LIBUSB_PREFIX")"; echo "pkg-config prefix: [$pkg_prefix]"; echo "Expected prefix: [$expected_prefix]"; echo "REIMS_LIBUSB_PREFIX: [$REIMS_LIBUSB_PREFIX]"; test "$pkg_prefix" = "$expected_prefix"'
+    Invoke-ReimsMsys 'set -e; pkgdir="$(cygpath -u "$REIMS_LIBUSB_PREFIX")/lib/pkgconfig"; syslibdir="$(cygpath -u "$REIMS_MSYS2_ROOT")/ucrt64/lib/pkgconfig"; syssharedir="$(cygpath -u "$REIMS_MSYS2_ROOT")/ucrt64/share/pkgconfig"; export PKG_CONFIG_PATH="$pkgdir"; export PKG_CONFIG_LIBDIR="$pkgdir:$syslibdir:$syssharedir"; echo "PKG_CONFIG_PATH: [$PKG_CONFIG_PATH]"; echo "PKG_CONFIG_LIBDIR: [$PKG_CONFIG_LIBDIR]"; pkg_prefix="$(pkg-config --variable=prefix libusb-1.0)"; expected_prefix="$(cygpath -m "$REIMS_LIBUSB_PREFIX")"; echo "pkg-config prefix: [$pkg_prefix]"; echo "Expected prefix: [$expected_prefix]"; test "$pkg_prefix" = "$expected_prefix"'
     & "$PSScriptRoot/fetch-iphone-usb-driver.ps1" -ArchiveDirectory $downloads
     $driverPackage=Join-Path $work 'iphone-usb-driver'
     & "$PSScriptRoot/bundle-iphone-usb-driver.ps1" -ArchiveDirectory $downloads -OutputDirectory $driverPackage -SevenZip (Join-Path $seven '7z.exe') | Out-Null
